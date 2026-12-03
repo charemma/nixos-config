@@ -46,6 +46,8 @@
     hypridle
     # Wallpaper
     swaybg
+    # notify-send for desktop notifications from scripts (dunst shows them)
+    libnotify
     # wl-copy/wl-paste, also the clipboard backend for neovim and tmux
     wl-clipboard
     # Screenshots: slurp selects an area, grim captures it, swappy annotates
