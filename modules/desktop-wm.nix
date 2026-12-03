@@ -50,9 +50,11 @@
     libnotify
     # wl-copy/wl-paste, also the clipboard backend for neovim and tmux
     wl-clipboard
-    # Screenshots: slurp selects an area, grim captures it, swappy annotates
+    # Screenshots like Omarchy: hyprshot captures (region, window, output) on
+    # top of grim/slurp, satty annotates and copies or saves.
     grim
     slurp
-    swappy
+    hyprshot
+    satty
   ];
 }
