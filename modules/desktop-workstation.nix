@@ -43,11 +43,13 @@ let
     '';
   };
 in {
-  # X11, i3 and the keyboard layout come from desktop-wm.nix (shared base).
+  # Hyprland and the keyboard layout come from desktop-wm.nix (shared base).
 
   services.displayManager.sddm = {
-    # SDDM is the login screen / display manager that launches the X session.
+    # SDDM is the login screen / display manager that starts the session.
     enable = true;
+    # There is no X server, so the greeter itself runs on Wayland (weston).
+    wayland.enable = true;
     theme = "where_is_my_sddm_theme";
     # The theme requires Qt 5 compatibility libs which are not bundled with SDDM by default.
     extraPackages = [ pkgs.qt6.qt5compat ];
@@ -57,8 +59,7 @@ in {
   services.gnome.gnome-keyring.enable = true;
   # Unlock the keyring automatically when SDDM logs in.
   security.pam.services.sddm.enableGnomeKeyring = true;
-  # Allow i3lock to authenticate via PAM (needed for screen locking to work).
-  security.pam.services.i3lock.enable = true;
+  services.displayManager.defaultSession = "hyprland";
 
   # XDG Desktop Portal provides a standardised API for sandboxed apps to access
   # host services (file picker, screen share, etc.) via D-Bus.
@@ -69,8 +70,11 @@ in {
     # Our custom portal that opens yazi in the terminal instead of a GUI file picker.
     termfilechooserPkg
   ];
-  # Tell the portal which backend to use for file chooser requests in i3 sessions.
-  xdg.portal.config.i3 = {
+  # Portal routing for Hyprland sessions: Hyprland's portal for screenshots and
+  # screen sharing, GTK for the rest, and yazi (termfilechooser) as file picker.
+  # This replaces the hyprland-portals.conf the Hyprland package ships.
+  xdg.portal.config.hyprland = {
+    default = [ "hyprland" "gtk" ];
     "org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
   };
 
@@ -111,7 +115,7 @@ in {
   # size: every dialog opens at the portal default and re-imposes that size a
   # second after opening, once the folder listing loads, discarding any manual
   # resize. With dconf enabled the dialog remembers and reopens at the last
-  # size, so it no longer snaps back. Under i3 (no GNOME) this is not pulled in
+  # size, so it no longer snaps back. Under Hyprland (no GNOME) this is not pulled in
   # automatically, so enable it explicitly.
   programs.dconf.enable = true;
 
@@ -182,23 +186,11 @@ in {
     openFirewall = true;
   };
 
-  services.libinput = {
-    # libinput itself is enabled in desktop-wm.nix; here we add only the
-    # workstation's natural-scrolling preference.
-    mouse.naturalScrolling = true;
-    touchpad.naturalScrolling = true;
-  };
-
   # neovim is provided by nixvim (modules/nixvim.nix). The wrapped binary
   # already installs vi/vim aliases and sets EDITOR/VISUAL.
 
   environment.systemPackages = with pkgs; [
     dunst
-    feh
-    i3lock-color
-    flameshot
-    xkb-switch-i3
-    xclip
     fuzzel
     keepassxc
     ente-auth
@@ -215,11 +207,9 @@ in {
     inkscape
     poppler-utils
     telegram-desktop
-    caffeine-ng
     pavucontrol
     pulseaudio
     rofi
-    xterm
     # vncviewer for VM consoles and remote desktops
     tigervnc
     # Claude Code's voice dictation records through SoX's `rec` on Linux

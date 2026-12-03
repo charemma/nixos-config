@@ -1,26 +1,32 @@
-# desktop-wm.nix -- shared graphical base: X11 + i3 window manager, keyboard
-# layout, a terminal (kitty) and the polybar status bar the i3 config launches.
-# Every host that runs a desktop imports this. The display manager and any
-# desktop applications are layered on top per host: north adds
-# desktop-workstation.nix (SDDM + apps), aiagent adds autologin for its KVM
-# console. The i3 and polybar configs themselves come from the user's dotfiles.
+# desktop-wm.nix -- shared graphical base: the Hyprland Wayland compositor,
+# keyboard layout, a terminal (kitty), the waybar status bar and the small
+# Wayland tools the Hyprland config calls (idle, lock, wallpaper, clipboard,
+# screenshots). Every host that runs a desktop imports this; north layers
+# desktop-workstation.nix (SDDM + apps) on top. The Hyprland and waybar
+# configs themselves come from the user's dotfiles. There is no X server;
+# X11-only apps still run through XWayland.
 { pkgs, ... }:
 {
-  services.xserver = {
-    enable = true;
-    windowManager.i3.enable = true;
-    # US + Greek, alt+space toggles between them -- same on every host.
-    xkb = {
-      layout = "us,gr";
-      options = "grp:alt_space_toggle";
-    };
+  # Installs Hyprland, registers its session for the display manager and adds
+  # xdg-desktop-portal-hyprland (screen sharing, screenshots).
+  programs.hyprland.enable = true;
+
+  # hyprlock needs its own PAM service to unlock the session.
+  programs.hyprlock.enable = true;
+
+  # US + Greek, alt+space toggles between them. Hyprland sets its own layout
+  # in hyprland.conf; this one is used by the login screen (SDDM's weston).
+  services.xserver.xkb = {
+    layout = "us,gr";
+    options = "grp:alt_space_toggle";
   };
 
-  # Input devices: real ones, or a keyboard/pointer emulated over a KVM.
-  services.libinput.enable = true;
+  # Electron and Chromium apps (Obsidian, Typora, ...) render natively on
+  # Wayland instead of through XWayland, which blurs them on a scaled screen.
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
-  # Fonts the i3 config and polybar need: Hack Nerd Font for the bar/titles and
-  # their glyphs, DejaVu for plain text. Application fonts live in the
+  # Fonts the Hyprland config and waybar need: Hack Nerd Font for the bar and
+  # its glyphs, DejaVu for plain text. Application fonts live in the
   # workstation module. The Nerd Fonts attribute differs by nixpkgs vintage:
   # newer trees split it into nerd-fonts.<name>, older ones use nerdfonts with an
   # override -- pick whichever this host's nixpkgs provides.
@@ -33,11 +39,18 @@
     )
   ];
 
-  # kitty is the terminal bound to $mod+Return; polybar is the status bar the i3
-  # config launches on start. pulseSupport keeps the workstation's volume module
-  # working and is harmless on hosts without audio.
-  environment.systemPackages = [
-    pkgs.kitty
-    (pkgs.polybar.override { pulseSupport = true; })
+  environment.systemPackages = with pkgs; [
+    kitty
+    waybar
+    # Locks via hyprlock after inactivity and before suspend.
+    hypridle
+    # Wallpaper
+    swaybg
+    # wl-copy/wl-paste, also the clipboard backend for neovim and tmux
+    wl-clipboard
+    # Screenshots: slurp selects an area, grim captures it, swappy annotates
+    grim
+    slurp
+    swappy
   ];
 }
