@@ -119,14 +119,15 @@ in {
   # automatically, so enable it explicitly.
   programs.dconf.enable = true;
 
-  # GTK apps (pavucontrol, file chooser, ...) read their UI font through the
-  # settings portal from dconf. The GNOME default of 11pt is too large on the
-  # 4K screen at fractional scale; this is only a default, users can override.
+  # One knob for UI density on the 4K screen at fractional scale: GTK apps
+  # (pavucontrol, file chooser, ...) scale their text by it, and Chromium
+  # browsers started with --enable-features=WaylandUiScale scale their whole
+  # UI by it on top of the monitor scale. Read through the settings portal;
+  # only a default, users can override it in dconf.
   programs.dconf.profiles.user.databases = [
     {
       settings."org/gnome/desktop/interface" = {
-        font-name = "DejaVu Sans 9";
-        monospace-font-name = "Hack Nerd Font Mono 10";
+        text-scaling-factor = lib.gvariant.mkDouble 0.8;
       };
     }
   ];
