@@ -19,7 +19,6 @@
       ../../modules/incus.nix
       ../../modules/libvirt.nix
       ../../modules/nixvim.nix
-      ../../modules/remote-desktop.nix
       ../../modules/infosec.nix
       ../../modules/pentest.nix
       ../../modules/mitmproxy-ca.nix
