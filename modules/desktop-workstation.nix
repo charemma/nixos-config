@@ -119,6 +119,18 @@ in {
   # automatically, so enable it explicitly.
   programs.dconf.enable = true;
 
+  # GTK apps (pavucontrol, file chooser, ...) read their UI font through the
+  # settings portal from dconf. The GNOME default of 11pt is too large on the
+  # 4K screen at fractional scale; this is only a default, users can override.
+  programs.dconf.profiles.user.databases = [
+    {
+      settings."org/gnome/desktop/interface" = {
+        font-name = "DejaVu Sans 9";
+        monospace-font-name = "Hack Nerd Font Mono 10";
+      };
+    }
+  ];
+
   # SANE backend for scanners. simple-scan below is the GUI.
   hardware.sane.enable = true;
 
