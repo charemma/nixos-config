@@ -132,6 +132,10 @@ in {
     }
   ];
 
+  # GVfs gives GTK file managers trash, mounting of USB sticks and network
+  # shares (smb://, sftp://). Hyprland has no GNOME session to pull it in.
+  services.gvfs.enable = true;
+
   # SANE backend for scanners. simple-scan below is the GUI.
   hardware.sane.enable = true;
 
@@ -222,6 +226,8 @@ in {
     telegram-desktop
     pavucontrol
     pulseaudio
+    # GUI file manager (yazi stays the terminal one and the file chooser)
+    nautilus
     rofi
     # vncviewer for VM consoles and remote desktops
     tigervnc
