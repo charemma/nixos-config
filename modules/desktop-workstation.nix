@@ -71,11 +71,12 @@ in {
     termfilechooserPkg
   ];
   # Portal routing for Hyprland sessions: Hyprland's portal for screenshots and
-  # screen sharing, GTK for the rest, and yazi (termfilechooser) as file picker.
+  # screen sharing, GTK for the rest including the file picker. yazi
+  # (termfilechooser) as picker was too slow to navigate in browsers; to try it
+  # again, set "org.freedesktop.impl.portal.FileChooser" = "termfilechooser".
   # This replaces the hyprland-portals.conf the Hyprland package ships.
   xdg.portal.config.hyprland = {
     default = [ "hyprland" "gtk" ];
-    "org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
   };
 
   # Configuration file for the termfilechooser portal.
@@ -135,6 +136,15 @@ in {
   # GVfs gives GTK file managers trash, mounting of USB sticks and network
   # shares (smb://, sftp://). Hyprland has no GNOME session to pull it in.
   services.gvfs.enable = true;
+
+  # Thunar: light GTK file manager that follows the GTK text scaling (yazi
+  # stays the terminal one). volman mounts removable media, archive-plugin adds
+  # extract/compress to the context menu, tumbler renders thumbnails.
+  programs.thunar = {
+    enable = true;
+    plugins = with pkgs; [ thunar-volman thunar-archive-plugin ];
+  };
+  services.tumbler.enable = true;
 
   # SANE backend for scanners. simple-scan below is the GUI.
   hardware.sane.enable = true;
@@ -226,8 +236,6 @@ in {
     telegram-desktop
     pavucontrol
     pulseaudio
-    # GUI file manager (yazi stays the terminal one and the file chooser)
-    nautilus
     rofi
     # vncviewer for VM consoles and remote desktops
     tigervnc
