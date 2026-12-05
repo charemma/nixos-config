@@ -146,6 +146,15 @@ in {
   };
   services.tumbler.enable = true;
 
+  # Open PDFs in zathura instead of whatever the browser registers. Written to
+  # /etc/xdg/mimeapps.list; a user entry for an app that is not installed
+  # (stale org.gnome.Papers) is skipped and falls through to this.
+  # Same for folders: "show in folder" from browsers opens Thunar (stale nemo).
+  xdg.mime.defaultApplications = {
+    "application/pdf" = "org.pwmt.zathura.desktop";
+    "inode/directory" = "thunar.desktop";
+  };
+
   # SANE backend for scanners. simple-scan below is the GUI.
   hardware.sane.enable = true;
 
