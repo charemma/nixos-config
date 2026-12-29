@@ -63,6 +63,8 @@ in {
     systemd.services.k3s = {
       after = [ "tailscaled.service" ];
       wants = [ "tailscaled.service" ];
+      # A tailscaled restart drops flannel.1, so k3s has to restart with it (#38).
+      partOf = [ "tailscaled.service" ];
     };
   };
 }

@@ -135,6 +135,9 @@ in {
   # lib.mkIf makes the entire config block conditional.
   # Nothing below is evaluated or applied unless cfg.enable = true.
   config = lib.mkIf cfg.enable {
+    # A tailscaled restart drops flannel.1, so k3s has to restart with it (#38).
+    systemd.services.k3s.partOf = [ "tailscaled.service" ];
+
     services.k3s = {
       enable = true;
       role = "server";
