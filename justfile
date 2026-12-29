@@ -28,6 +28,19 @@ cache-push path:
 update:
     nix flake update --flake "$(pwd)"
 
+# update only the inputs that carry OS packages and kernels
+update-system:
+    nix flake update nixpkgs nixpkgs-latest nix-darwin nixos-raspberrypi --flake "$(pwd)"
+
+# build what CI can build natively, evaluate the rest (usage: just check-host vps)
+check-host host:
+    nix build --accept-flake-config --no-link ".#nixosConfigurations.{{ host }}.config.system.build.toplevel"
+
+# evaluate the hosts that are too large or need macOS to build
+check-eval:
+    nix eval --accept-flake-config --raw ".#nixosConfigurations.north.config.system.build.toplevel.drvPath"
+    nix eval --accept-flake-config --raw ".#darwinConfigurations.macbook.system.drvPath"
+
 # garbage collect old generations
 gc:
     sudo nix-collect-garbage -d
