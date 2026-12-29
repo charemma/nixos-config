@@ -7,6 +7,7 @@
 {
   imports = [
     ../../modules/core.nix
+    ../../modules/auto-upgrade-darwin.nix
     ../../modules/syncthing-darwin.nix
     ../../modules/mutagen-code-darwin.nix
     ../../modules/dev.nix

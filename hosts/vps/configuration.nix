@@ -11,6 +11,7 @@
     # Declarative disk partitioning via disko (used during nixos-anywhere install).
     ./disko-config.nix
     ../../modules/core.nix
+    ../../modules/auto-upgrade.nix
     ../../modules/syncthing-nixos.nix
     ../../modules/tailscale.nix
     ../../modules/monitoring.nix
@@ -24,6 +25,12 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "vps";
+
+  # First to upgrade: the k3s server must never be older than the agent.
+  homelab.autoUpgrade = {
+    time = "05:00";
+    rebootWindow = { lower = "05:00"; upper = "06:30"; };
+  };
   # useDHCP lets the cloud provider's network assign an IP automatically.
   networking.useDHCP = true;
 

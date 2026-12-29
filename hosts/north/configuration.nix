@@ -12,6 +12,7 @@
       ../../modules/desktop-workstation.nix
       ../../modules/flatpak.nix
       ../../modules/core.nix
+      ../../modules/auto-upgrade.nix
       ../../modules/networking-resilience.nix
       ../../modules/syncthing-nixos.nix
       ../../modules/dev.nix
@@ -42,6 +43,9 @@
   boot.loader.efi.efiSysMountPoint = "/boot/efi";
 
   networking.hostName = "north";
+
+  # No reboots on the workstation, a new kernel waits for the next manual one.
+  homelab.autoUpgrade.time = "12:00";
   networking.networkmanager.enable = true;
   # Delegate DNS handling to systemd-resolved instead of NM writing /etc/resolv.conf
   # directly. Without this, NM and Tailscale race on resolv.conf after resume from

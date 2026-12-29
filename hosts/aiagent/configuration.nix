@@ -9,6 +9,7 @@
 {
   imports = [
     ../../modules/core.nix
+    ../../modules/auto-upgrade.nix
     ../../modules/networking-resilience.nix
     ../../modules/syncthing-nixos.nix
     ../../modules/dev.nix
@@ -42,6 +43,12 @@
   };
 
   networking.hostName = "aiagent";
+
+  # Upgrades after vps (07:00 Athens is 06:00 Berlin).
+  homelab.autoUpgrade = {
+    time = "07:00";
+    rebootWindow = { lower = "07:00"; upper = "08:30"; };
+  };
   networking.networkmanager.enable = true;
   # Drop VPN plugins on this headless RPi5. The default NM plugin set pulls the
   # -gnome VPN variants (libnma, gtk4, webkitgtk) which take an hour to build
