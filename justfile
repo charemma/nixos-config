@@ -32,11 +32,11 @@ update:
 update-system:
     nix flake update nixpkgs nixpkgs-latest nix-darwin nixos-raspberrypi --flake "$(pwd)"
 
-# build what CI can build natively, evaluate the rest (usage: just check-host vps)
+# build a NixOS host (usage: just check-host vps)
 check-host host:
     nix build --accept-flake-config --no-link ".#nixosConfigurations.{{ host }}.config.system.build.toplevel"
 
-# evaluate the hosts that are too large or need macOS to build
+# evaluate without building (macbook cannot be built on Linux)
 check-eval:
     nix eval --accept-flake-config --raw ".#nixosConfigurations.north.config.system.build.toplevel.drvPath"
     nix eval --accept-flake-config --raw ".#darwinConfigurations.macbook.system.drvPath"

@@ -13,6 +13,7 @@
       ../../modules/flatpak.nix
       ../../modules/core.nix
       ../../modules/auto-upgrade.nix
+      ../../modules/flake-update.nix
       ../../modules/networking-resilience.nix
       ../../modules/syncthing-nixos.nix
       ../../modules/dev.nix

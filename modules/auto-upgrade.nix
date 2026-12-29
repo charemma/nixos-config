@@ -1,7 +1,7 @@
 # auto-upgrade.nix -- hosts follow the main branch of this repo on their own
 #
-# .github/workflows/flake-update.yml bumps flake.lock every night and only
-# moves main forward once the hosts still build. Each host then pulls main.
+# flake-update.nix bumps flake.lock every night on north and only moves main
+# forward once the hosts still build. Each host then pulls main.
 # Hosts never update flake inputs themselves, so all of them run tested pins.
 { config, lib, ... }:
 
