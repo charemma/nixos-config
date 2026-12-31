@@ -38,6 +38,9 @@ in
   config = lib.mkIf cfg.enable {
     users.groups.${cfg.group} = { };
 
+    # SABnzbd needs unrar to extract RAR archives; allow only that unfree package.
+    nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" ];
+
     services.prowlarr.enable = true;
 
     services.radarr = {
