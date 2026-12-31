@@ -7,7 +7,7 @@
 #
 # Web UIs listen on all interfaces, but the firewall stays closed. Reach them over
 # Tailscale (tailscale0 is a trusted interface, see tailscale.nix):
-#   Prowlarr  :9696   Radarr  :7878   SABnzbd  :8080
+#   Prowlarr  :9696   Radarr  :7878   SABnzbd  :8085
 #
 # Layout under mediaDir (one filesystem, so Radarr can hardlink instead of copy):
 #   usenet/incomplete  SABnzbd work dir
@@ -17,6 +17,7 @@
 
 let
   cfg = config.services.media-stack;
+  tailnetRange = "100.64.0.0/10";
 in
 {
   options.services.media-stack = {
@@ -41,6 +42,18 @@ in
     # SABnzbd needs unrar to extract RAR archives; allow only that unfree package.
     nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "unrar" ];
 
+    # SABnzbd pulls in paho-mqtt via apprise. Its network tests fail in the
+    # emulated aarch64 builder when the package is not in the binary cache.
+    nixpkgs.overlays = [
+      (_final: prev: {
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (_pyFinal: pyPrev: {
+            paho-mqtt = pyPrev.paho-mqtt.overridePythonAttrs { doCheck = false; };
+          })
+        ];
+      })
+    ];
+
     services.prowlarr.enable = true;
 
     services.radarr = {
@@ -51,6 +64,20 @@ in
     services.sabnzbd = {
       enable = true;
       group = cfg.group;
+      # Keep what is entered in the web UI (provider credentials) across restarts.
+      # The settings below still win on every start.
+      allowConfigWrite = true;
+      settings.misc = {
+        host = "0.0.0.0";
+        # 8080 is taken on aiagent.
+        port = lib.mkDefault 8085;
+        # SABnzbd treats tailnet addresses as external unless listed.
+        # A trailing comma makes SABnzbd read this as a list.
+        local_ranges = "${tailnetRange},";
+        host_whitelist = config.networking.hostName;
+        download_dir = "${cfg.mediaDir}/usenet/incomplete";
+        complete_dir = "${cfg.mediaDir}/usenet/complete";
+      };
     };
 
     # Group-writable files so Radarr can import what SABnzbd downloaded.
