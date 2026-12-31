@@ -16,6 +16,7 @@
     ../../modules/tailscale.nix
     ../../modules/monitoring.nix
     ../../modules/ocr-batch.nix
+    ../../modules/media-stack.nix
     ../../services/k3s/agent.nix
   ];
 
@@ -24,6 +25,11 @@
   # Option from modules/ocr-batch.nix -- OCR PDFs landing in the Syncthing scanner
   # inbox. Runs here because aiagent is the only always-on host with the Sync folder.
   services.ocr-batch.enable = true;
+
+  # Test setup: Prowlarr + Radarr + SABnzbd, reachable over Tailscale only.
+  # Media lives on the SD card for now; move mediaDir to external storage before
+  # building a real library.
+  services.media-stack.enable = true;
 
   # RPi5 kernel doesn't enable the memory cgroup controller by default --
   # containerd (bundled in k3s) needs it and fails hard without it:
