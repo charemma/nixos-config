@@ -54,8 +54,8 @@ in
     };
 
     # Group-writable files so Radarr can import what SABnzbd downloaded.
-    systemd.services.radarr.serviceConfig.UMask = "0002";
-    systemd.services.sabnzbd.serviceConfig.UMask = "0002";
+    systemd.services.radarr.serviceConfig.UMask = lib.mkForce "0002";
+    systemd.services.sabnzbd.serviceConfig.UMask = lib.mkForce "0002";
 
     systemd.tmpfiles.rules = [
       "d ${cfg.mediaDir} 2775 root ${cfg.group} -"
