@@ -43,7 +43,9 @@ def in_kids_dir(item):
 
 
 def list_items(key, query):
-    return api(key, f"/Items?Fields=Path,Tags&{query}")["Items"]
+    # Without CollapseBoxSetItems=false Jellyfin returns a collection in place of
+    # its films, which would then never be tagged.
+    return api(key, f"/Items?Fields=Path,Tags&CollapseBoxSetItems=false&{query}")["Items"]
 
 
 def main():
