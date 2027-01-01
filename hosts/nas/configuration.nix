@@ -67,6 +67,13 @@ in
   services.sabnzbd.settings.misc.host_whitelist =
     lib.mkForce "${config.networking.hostName},sabnzbd.${config.services.tailnet-proxy.domain}";
 
+  # Hardware video transcoding on the Intel iGPU (VA-API, /dev/dri/renderD128).
+  hardware.graphics = {
+    enable = true;
+    extraPackages = [ pkgs.intel-media-driver ];
+  };
+  users.users.jellyfin.extraGroups = [ "render" "video" ];
+
   # The data disks are SMR and slow at random writes, so unpack on the SSD and
   # only move finished downloads to the pool.
   services.sabnzbd.settings.misc.download_dir = lib.mkForce "/var/lib/sabnzbd/incomplete";
