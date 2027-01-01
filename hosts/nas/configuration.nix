@@ -15,6 +15,7 @@ in
     (modulesPath + "/installer/scan/not-detected.nix")
     ./disko-config.nix
     ./samba.nix
+    ./jellyfin-kids.nix
     ../../modules/core.nix
     ../../modules/users.nix
     ../../modules/tailscale.nix
