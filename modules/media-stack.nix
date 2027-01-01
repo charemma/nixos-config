@@ -86,6 +86,8 @@ in
         host_whitelist = config.networking.hostName;
         download_dir = "${cfg.mediaDir}/usenet/incomplete";
         complete_dir = "${cfg.mediaDir}/usenet/complete";
+        # Radarr and Sonarr import through the shared group.
+        permissions = "775";
       };
     };
 
