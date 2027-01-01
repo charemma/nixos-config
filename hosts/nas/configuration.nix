@@ -57,6 +57,7 @@ in
   services.tailnet-proxy = {
     enable = true;
     domain = "media.charemma.de";
+    address = "100.70.5.102";
     acmeEmail = "me@charemma.de";
     rootService = "jellyfin";
     services = {

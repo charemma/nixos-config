@@ -7,8 +7,11 @@
 # Ports 80/443 are intentionally not opened in the firewall: tailscale0 is a
 # trusted interface (tailscale.nix), every other interface stays closed.
 #
+# Names are resolved by a small DNS server on this host, so nothing about the
+# services shows up in public DNS.
+#
 # Needed outside this repo:
-#   - DNS: A records <domain> and *.<domain> -> Tailscale IP of the host, DNS only
+#   - Tailscale admin console, DNS: add this host as nameserver, restricted to <domain>
 #   - tokenFile containing CF_DNS_API_TOKEN=... (permission Zone.DNS edit)
 { config, lib, ... }:
 
@@ -50,6 +53,11 @@ in
       description = "Contact address for Let's Encrypt.";
     };
 
+    address = lib.mkOption {
+      type = lib.types.str;
+      description = "Tailscale IPv4 address of this host, returned for <domain> and all names below it.";
+    };
+
     tokenFile = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/secrets/cloudflare-dns.env";
@@ -66,6 +74,22 @@ in
         dnsProvider = "cloudflare";
         environmentFile = cfg.tokenFile;
         group = config.services.nginx.group;
+        # The local DNS server answers for the domain too; check the challenge
+        # against a public resolver instead.
+        dnsResolver = "1.1.1.1:53";
+      };
+    };
+
+    services.dnsmasq = {
+      enable = true;
+      # Only serves the tailnet; the host keeps its own resolver.
+      resolveLocalQueries = false;
+      settings = {
+        interface = "tailscale0";
+        bind-dynamic = true;
+        no-resolv = true;
+        no-hosts = true;
+        address = "/${cfg.domain}/${cfg.address}";
       };
     };
 
