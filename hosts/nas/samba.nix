@@ -31,7 +31,7 @@ in
       Pictures = share "/storage/pictures" { };
       Music = share "/storage/music" { };
       Videos = share "/storage/videos" { };
-      Cinema = share "/storage/cinema" { "read only" = "yes"; };
+      Cinema = share "/cinema" { "read only" = "yes"; };
       backups = share "/storage/backup/time_machine" { "fruit:time machine" = "yes"; };
     };
   };

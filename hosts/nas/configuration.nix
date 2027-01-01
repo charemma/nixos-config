@@ -29,7 +29,8 @@ in
   hardware.cpu.intel.updateMicrocode = true;
 
   boot.supportedFilesystems = [ "zfs" ];
-  boot.zfs.extraPools = [ "storage" ];
+  # "cinema" is the external USB disk with the film library, mounted at /cinema.
+  boot.zfs.extraPools = [ "storage" "cinema" ];
   boot.zfs.forceImportRoot = false;
   # Same id as the previous Debian install, so the pool imports without -f.
   networking.hostId = "37dd2bf5";
