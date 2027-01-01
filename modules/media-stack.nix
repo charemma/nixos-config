@@ -8,6 +8,8 @@
 # Web UIs listen on all interfaces, but the firewall stays closed. Reach them over
 # Tailscale (tailscale0 is a trusted interface, see tailscale.nix):
 #   Prowlarr  :9696   Radarr  :7878   SABnzbd  :8085
+# Optional: series.enable adds Sonarr :8989, player.enable adds Jellyfin :8096.
+# Jellyfin is the exception and is opened to the LAN, for TVs and streaming sticks.
 #
 # Layout under mediaDir (one filesystem, so Radarr can hardlink instead of copy):
 #   usenet/incomplete  SABnzbd work dir
@@ -22,6 +24,9 @@ in
 {
   options.services.media-stack = {
     enable = lib.mkEnableOption "Usenet movie automation (Prowlarr, Radarr, SABnzbd)";
+
+    series.enable = lib.mkEnableOption "TV series management (Sonarr)";
+    player.enable = lib.mkEnableOption "the Jellyfin media server, reachable from the LAN";
 
     mediaDir = lib.mkOption {
       type = lib.types.path;
@@ -48,7 +53,11 @@ in
       (_final: prev: {
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
           (_pyFinal: pyPrev: {
-            paho-mqtt = pyPrev.paho-mqtt.overridePythonAttrs { doCheck = false; };
+            # Left untouched elsewhere, so x86 hosts keep using the binary cache.
+            paho-mqtt =
+              if prev.stdenv.hostPlatform.isAarch64
+              then pyPrev.paho-mqtt.overridePythonAttrs { doCheck = false; }
+              else pyPrev.paho-mqtt;
           })
         ];
       })
@@ -80,9 +89,23 @@ in
       };
     };
 
+    services.sonarr = lib.mkIf cfg.series.enable {
+      enable = true;
+      group = cfg.group;
+    };
+
+    services.jellyfin = lib.mkIf cfg.player.enable {
+      enable = true;
+      group = cfg.group;
+      openFirewall = true;
+    };
+
     # Group-writable files so Radarr can import what SABnzbd downloaded.
     systemd.services.radarr.serviceConfig.UMask = lib.mkForce "0002";
     systemd.services.sabnzbd.serviceConfig.UMask = lib.mkForce "0002";
+    systemd.services.sonarr = lib.mkIf cfg.series.enable {
+      serviceConfig.UMask = lib.mkForce "0002";
+    };
 
     systemd.tmpfiles.rules = [
       "d ${cfg.mediaDir} 2775 root ${cfg.group} -"
@@ -90,6 +113,6 @@ in
       "d ${cfg.mediaDir}/usenet/incomplete 2775 sabnzbd ${cfg.group} -"
       "d ${cfg.mediaDir}/usenet/complete 2775 sabnzbd ${cfg.group} -"
       "d ${cfg.mediaDir}/movies 2775 radarr ${cfg.group} -"
-    ];
+    ] ++ lib.optional cfg.series.enable "d ${cfg.mediaDir}/tv 2775 sonarr ${cfg.group} -";
   };
 }

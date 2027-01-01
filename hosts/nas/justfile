@@ -1,0 +1,15 @@
+set fallback := true
+
+_default:
+    @just --list
+
+_flake := `git rev-parse --show-toplevel` + "#nas"
+
+# first install over SSH: WIPES the system SSD, leaves the ZFS disks alone
+[confirm("This erases the system SSD of the target. Are Samba config and /home saved? (y/N)")]
+install target:
+    nix run github:nix-community/nixos-anywhere -- --flake "{{ _flake }}" --build-on remote --target-host "{{ target }}"
+
+# deploy config to the running NAS (builds on the NAS itself)
+deploy target="root@nas":
+    nix shell 'nixpkgs#nixos-rebuild' -c nixos-rebuild switch --flake "{{ _flake }}" --target-host "{{ target }}" --build-host "{{ target }}"

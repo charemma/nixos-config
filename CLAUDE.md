@@ -2,7 +2,7 @@
 
 ## What this is
 
-NixOS system configurations for all personal hosts: north (workstation), macbook (laptop), vps (Hetzner), aiagent (RPi5 k3s node). Managed as a Nix flake with modular configs under `modules/` and per-host configs under `hosts/`.
+NixOS system configurations for all personal hosts: north (workstation), macbook (laptop), vps (Hetzner), aiagent (RPi5 k3s node), nas (home NAS with a ZFS mirror). Managed as a Nix flake with modular configs under `modules/` and per-host configs under `hosts/`.
 
 ## Git workflow for this repo
 
@@ -39,6 +39,8 @@ just vps::deploy         # deploy to VPS over SSH
 just aiagent::deploy     # deploy to aiagent RPi over SSH (nix copy as root)
 just aiagent::build      # build SD card image (remote builder or binfmt)
 just aiagent::flash      # flash SD card image to device
+just nas::deploy         # deploy to the NAS over SSH (builds there)
+just nas::install HOST   # first install via nixos-anywhere, wipes the system SSD only
 just wake::north         # wake north via Wake-on-LAN (run from a host on the home LAN)
 ```
 

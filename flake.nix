@@ -111,6 +111,13 @@
         ];
       };
 
+      nas = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          disko.nixosModules.disko
+          ./hosts/nas/configuration.nix
+        ];
+      };
 
       # aiagent runs current nixpkgs via nixos-raspberrypi (matched RPi5
       # kernel+firmware). k3s stays pinned to the nixpkgs input so the agent
