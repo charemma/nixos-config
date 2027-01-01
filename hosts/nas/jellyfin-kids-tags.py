@@ -1,4 +1,4 @@
-"""Tag films and series from the kids folders, so the kids profile may see them.
+"""Tag films, series and audiobooks from the kids folders, so the kids profile may see them.
 
 The kids profile only sees items carrying the tag (Jellyfin "allowed tags").
 The folder an item lives in stays the single source of truth: the tag is added
@@ -51,7 +51,7 @@ def list_items(key, query):
 def main():
     key = Path(sys.argv[1]).read_text().strip()
     admin = next(u["Id"] for u in api(key, "/Users") if u["Policy"]["IsAdministrator"])
-    for item in list_items(key, "Recursive=true&IncludeItemTypes=Movie,Series"):
+    for item in list_items(key, "Recursive=true&IncludeItemTypes=Movie,Series,AudioBook"):
         set_tag(key, admin, item, in_kids_dir(item))
     for collection in list_items(key, "Recursive=true&IncludeItemTypes=BoxSet"):
         members = list_items(key, f"userId={admin}&ParentId={collection['Id']}")

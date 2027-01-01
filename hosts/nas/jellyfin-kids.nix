@@ -13,7 +13,7 @@ in
     description = "Tag titles from the kids folders in Jellyfin";
     after = [ "jellyfin.service" ];
     unitConfig.ConditionPathExists = apiKeyFile;
-    environment.KIDS_DIRS = "${mediaDir}/Kids:${mediaDir}/KidsTV";
+    environment.KIDS_DIRS = "${mediaDir}/Kids:${mediaDir}/KidsTV:${mediaDir}/audiobooks/Kids";
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${pkgs.python3}/bin/python3 -I ${./jellyfin-kids-tags.py} %d/api-key";
