@@ -8,7 +8,8 @@
 # Web UIs listen on all interfaces, but the firewall stays closed. Reach them over
 # Tailscale (tailscale0 is a trusted interface, see tailscale.nix):
 #   Prowlarr  :9696   Radarr  :7878   SABnzbd  :8085
-# Optional: series.enable adds Sonarr :8989, player.enable adds Jellyfin :8096.
+# Optional: series.enable adds Sonarr :8989, music.enable adds Lidarr :8686,
+# player.enable adds Jellyfin :8096.
 # Jellyfin is the exception and is opened to the LAN, for TVs and streaming sticks.
 #
 # Layout under mediaDir (one filesystem, so Radarr can hardlink instead of copy):
@@ -26,6 +27,16 @@ in
     enable = lib.mkEnableOption "Usenet movie automation (Prowlarr, Radarr, SABnzbd)";
 
     series.enable = lib.mkEnableOption "TV series management (Sonarr)";
+    music = {
+      enable = lib.mkEnableOption "music management (Lidarr)";
+
+      dir = lib.mkOption {
+        type = lib.types.path;
+        default = "${cfg.mediaDir}/music";
+        description = "Root of the music library. Made group-writable so Lidarr can add albums.";
+      };
+    };
+
     player.enable = lib.mkEnableOption "the Jellyfin media server, reachable from the LAN";
 
     mediaDir = lib.mkOption {
@@ -96,6 +107,11 @@ in
       group = cfg.group;
     };
 
+    services.lidarr = lib.mkIf cfg.music.enable {
+      enable = true;
+      group = cfg.group;
+    };
+
     services.jellyfin = lib.mkIf cfg.player.enable {
       enable = true;
       group = cfg.group;
@@ -105,6 +121,9 @@ in
     # Group-writable files so Radarr can import what SABnzbd downloaded.
     systemd.services.radarr.serviceConfig.UMask = lib.mkForce "0002";
     systemd.services.sabnzbd.serviceConfig.UMask = lib.mkForce "0002";
+    systemd.services.lidarr = lib.mkIf cfg.music.enable {
+      serviceConfig.UMask = lib.mkForce "0002";
+    };
     systemd.services.sonarr = lib.mkIf cfg.series.enable {
       serviceConfig.UMask = lib.mkForce "0002";
     };
@@ -115,6 +134,9 @@ in
       "d ${cfg.mediaDir}/usenet/incomplete 2775 sabnzbd ${cfg.group} -"
       "d ${cfg.mediaDir}/usenet/complete 2775 sabnzbd ${cfg.group} -"
       "d ${cfg.mediaDir}/movies 2775 radarr ${cfg.group} -"
-    ] ++ lib.optional cfg.series.enable "d ${cfg.mediaDir}/tv 2775 sonarr ${cfg.group} -";
+    ]
+    ++ lib.optional cfg.series.enable "d ${cfg.mediaDir}/tv 2775 sonarr ${cfg.group} -"
+    # "-" keeps the existing owner of a library that predates Lidarr.
+    ++ lib.optional cfg.music.enable "d ${cfg.music.dir} 2775 - ${cfg.group} -";
   };
 }

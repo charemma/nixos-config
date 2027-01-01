@@ -8,7 +8,7 @@ let
   mediaDir = "/storage/media";
   # Services that must not run against an empty directory on the root disk
   # when the pool failed to import.
-  poolServices = [ "sabnzbd" "radarr" "sonarr" "jellyfin" ];
+  poolServices = [ "sabnzbd" "radarr" "sonarr" "lidarr" "jellyfin" ];
 in
 {
   imports = [
@@ -47,6 +47,10 @@ in
     enable = true;
     inherit mediaDir;
     series.enable = true;
+    music = {
+      enable = true;
+      dir = "/storage/music";
+    };
     player.enable = true;
   };
 
@@ -59,6 +63,7 @@ in
       jellyfin = 8096;
       radarr = 7878;
       sonarr = 8989;
+      lidarr = 8686;
       prowlarr = 9696;
       sabnzbd = config.services.sabnzbd.settings.misc.port;
     };
