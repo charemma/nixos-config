@@ -5,7 +5,7 @@
 { config, lib, pkgs, modulesPath, ... }:
 
 let
-  mediaDir = "/storage/cinema";
+  mediaDir = "/storage/media";
   # Services that must not run against an empty directory on the root disk
   # when the pool failed to import.
   poolServices = [ "sabnzbd" "radarr" "sonarr" "jellyfin" ];
