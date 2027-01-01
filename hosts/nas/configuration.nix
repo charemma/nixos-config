@@ -20,6 +20,7 @@ in
     ../../modules/tailscale.nix
     ../../modules/monitoring.nix
     ../../modules/media-stack.nix
+    ../../modules/tailnet-proxy.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -47,6 +48,24 @@ in
     series.enable = true;
     player.enable = true;
   };
+
+  services.tailnet-proxy = {
+    enable = true;
+    domain = "media.charemma.de";
+    acmeEmail = "me@charemma.de";
+    rootService = "jellyfin";
+    services = {
+      jellyfin = 8096;
+      radarr = 7878;
+      sonarr = 8989;
+      prowlarr = 9696;
+      sabnzbd = config.services.sabnzbd.settings.misc.port;
+    };
+  };
+
+  # SABnzbd rejects host names it does not know.
+  services.sabnzbd.settings.misc.host_whitelist =
+    lib.mkForce "${config.networking.hostName},sabnzbd.${config.services.tailnet-proxy.domain}";
 
   # The data disks are SMR and slow at random writes, so unpack on the SSD and
   # only move finished downloads to the pool.
